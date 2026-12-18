@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        TRIPS_TABLE: !Ref TripsTable
+        ALERT_TOPIC_ARN: !Ref AlertTopic
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,OPTIONS'"
+      AllowHeaders: "'Content-Type,Authorization'"
+      AllowOrigin: "'*'"
+Resources:
+  TripsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: tripId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: tripId
+          KeyType: HASH
+  AlertTopic:
+    Type: AWS::SNS::Topic
+  ApiFunc:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: api.run
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action: sns:Subscribe
+              Resource: !Ref AlertTopic
+      Events:
+        GetRoutes:
+          Type: Api
+          Properties:
+            Path: /routes
+            Method: GET
+        PostTrips:
+          Type: Api
+          Properties:
+            Path: /trips
+            Method: POST
+        GetTrip:
+          Type: Api
+          Properties:
+            Path: /trips/{tripId}
+            Method: GET
+        SimTrip:
+          Type: Api
+          Properties:
+            Path: /trips/{tripId}/simulate
+            Method: POST
+  MonFunc:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: mon.run
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TripsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+      Events:
+        Tick:
+          Type: Schedule
+          Properties:
+            Schedule: rate(2 minutes)
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
+  AlertTopicArn:
+    Value: !Ref AlertTopic
