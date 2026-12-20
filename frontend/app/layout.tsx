@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Fog Mode — Connection Protection",
+  title: "FogMode",
   description: "Railway journey monitoring and connection-risk protection for winter travel."
 };
 

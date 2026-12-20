@@ -81,7 +81,6 @@ export interface CreateTripPayload {
   delayMin: number;
   staleMin: number;
   platDelta: number;
-  // Omit visM on create to let the backend sample station visibility from Open-Meteo.
   visM?: number;
 }
 

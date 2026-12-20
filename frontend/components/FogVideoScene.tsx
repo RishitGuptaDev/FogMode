@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 
 interface Props {
   onPhase: (phase: number) => void;
-  skipSignal: number;
   dashboardVisible: boolean;
 }
 
@@ -15,7 +14,6 @@ const DASHBOARD_REVEAL_DELAY = 900;
 
 export default function FogVideoScene({
   onPhase,
-  skipSignal,
   dashboardVisible,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -100,10 +98,6 @@ export default function FogVideoScene({
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (skipSignal > 0) finishIntro();
-  }, [skipSignal]);
 
   return (
     <div
