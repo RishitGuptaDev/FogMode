@@ -3,7 +3,7 @@ import os
 import urllib.request
 from datetime import datetime, timezone
 
-with open(os.path.join(os.path.dirname(__file__), 'routesTesting.json')) as f:
+with open(os.path.join(os.path.dirname(__file__), 'routes.json')) as f:
     cfg = json.load(f)
 
 stns = cfg['stations']
